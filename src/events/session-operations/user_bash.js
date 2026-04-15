@@ -1,0 +1,25 @@
+export default {
+  name: "user_bash",
+  power: "intercept",
+  fires: "On ! or !! shell commands",
+  summary: "User ran a shell command. Can intercept with custom execution.",
+  detail: 'event.command is the bash command. event.excludeFromContext is true for !! prefix (output hidden from LLM). event.cwd is the working directory.\n\nReturn { operations } to provide custom bash operations (e.g., SSH), or { result } to replace execution entirely.',
+  jsonl: 'Writes SessionMessageEntry with message.role: "bashExecution" containing command, output, exitCode, and excludeFromContext.',
+  jsonlExample: {
+    type: "message",
+    id: "msg_01HZ8BASHK4N9P5YBVCDQR8XT",
+    timestamp: "2026-04-14T15:42:18.103Z",
+    message: {
+      role: "bashExecution",
+      command: "ls -la src/components",
+      output: "total 32\ndrwxr-xr-x  7 me  staff   224 Apr 14 15:30 .\ndrwxr-xr-x  9 me  staff   288 Apr 14 15:28 ..\n-rw-r--r--  1 me  staff  1842 Apr 14 15:42 CodeBlock.jsx\n-rw-r--r--  1 me  staff  6913 Apr 14 15:35 EventDetail.jsx\n-rw-r--r--  1 me  staff  3201 Apr 14 14:10 EventTree.jsx",
+      exitCode: 0,
+      excludeFromContext: false,
+      cwd: "/Users/me/projects/pi-events",
+    },
+  },
+  canReturn: "{ operations: BashOperations } or { result: { output, exitCode, cancelled, truncated } }",
+  relatedEvents: [],
+  useCases: ["Route commands to remote SSH", "Sandbox dangerous commands", "Log all user shell activity"],
+  codeExample: `pi.on("user_bash", async (event, ctx) => {\n  if (event.command.startsWith("ssh ")) {\n    return { operations: createSSHOperations(event.command) };\n  }\n});`,
+};

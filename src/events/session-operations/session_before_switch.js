@@ -1,0 +1,20 @@
+export default {
+  name: "session_before_switch",
+  power: "cancel",
+  fires: "On /new or /resume",
+  summary: "About to switch sessions. Can cancel.",
+  detail: `Fires when starting a new session (/new) or switching to an existing one (/resume).\n\nevent.reason is "new" or "resume". For resume, event.targetSessionFile is the destination.\n\nReturn { cancel: true } to abort the switch.`,
+  jsonl: "A new session creates a fresh JSONL with a new SessionHeader. The old file stays intact.",
+  jsonlExample: {
+    type: "session_header",
+    sessionId: "ses_02NEWQ4K8R3T7Y2P5XBZ9DFGH",
+    createdAt: "2026-04-14T15:35:00.000Z",
+    cwd: "/Users/me/projects/pi-events",
+    agent: "pi",
+    version: "1.0.0",
+  },
+  canReturn: "{ cancel: true } to abort.",
+  relatedEvents: ["session_switch", "session_start"],
+  useCases: ["Confirm before clearing session", "Save state before switching", "Prevent accidental /new"],
+  codeExample: `pi.on("session_before_switch", async (event, ctx) => {\n  if (event.reason === "new") {\n    const ok = await ctx.ui.confirm("Clear?", "Start fresh?");\n    if (!ok) return { cancel: true };\n  }\n});`,
+};

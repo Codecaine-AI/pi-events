@@ -1,0 +1,22 @@
+export default {
+  name: "session_before_fork",
+  power: "cancel",
+  fires: "On /fork",
+  summary: "About to fork session into a new file. Can cancel.",
+  detail: `Fires when forking via /fork. event.entryId is the entry being forked from.\n\nFork creates a new JSONL file with parentSession in its header. The new file gets copies of entries along the path from root to fork point.\n\nReturn { cancel: true } to abort, or { skipConversationRestore: true } to fork without rewinding messages.`,
+  jsonl: "Creates a new JSONL file with parentSession in the SessionHeader.",
+  jsonlExample: {
+    type: "session_header",
+    sessionId: "ses_03FORKPV8K3R7Y2T5XBZ9CDFG",
+    parentSession: "ses_01ORIGQ4K8R3T7Y2P5XBZ9DFGH",
+    forkedFromId: "msg_01HZ7FORK4POINT8X3K2Q5VWXY",
+    createdAt: "2026-04-14T15:40:00.000Z",
+    cwd: "/Users/me/projects/pi-events",
+    agent: "pi",
+    version: "1.0.0",
+  },
+  canReturn: "{ cancel: true } or { skipConversationRestore: true }",
+  relatedEvents: ["session_fork", "session_start"],
+  useCases: ["Confirm before forking", "Auto-label fork points", "Prevent fork during critical operations"],
+  codeExample: `pi.on("session_before_fork", async (event, ctx) => {\n  const ok = await ctx.ui.confirm("Fork?", \`Fork from entry \${event.entryId}?\`);\n  if (!ok) return { cancel: true };\n});`,
+};

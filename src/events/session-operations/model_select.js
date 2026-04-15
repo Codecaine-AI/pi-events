@@ -1,0 +1,21 @@
+export default {
+  name: "model_select",
+  power: "observe",
+  fires: "On model change (/model, Ctrl+P, session restore)",
+  summary: "The active model changed.",
+  detail: 'event.model is the new model, event.previousModel is the old one (undefined on first selection). event.source is "set" (command), "cycle" (Ctrl+P), or "restore" (session load).',
+  jsonl: 'Writes a ModelChangeEntry: {"type":"model_change","provider":"...","modelId":"..."}.',
+  jsonlExample: {
+    type: "model_change",
+    id: "mdl_01HZ8MODELK4N9P5YBVCDQR8XT",
+    timestamp: "2026-04-14T15:44:01.000Z",
+    provider: "anthropic",
+    modelId: "claude-opus-4-6",
+    previousModelId: "claude-sonnet-4-6",
+    source: "set",
+  },
+  canReturn: "Nothing.",
+  relatedEvents: [],
+  useCases: ["Update UI when model changes", "Log model switches", "Model-specific initialization"],
+  codeExample: `pi.on("model_select", async (event, ctx) => {\n  const name = \`\${event.model.provider}/\${event.model.id}\`;\n  ctx.ui.notify(\`Switched to \${name}\`, "info");\n});`,
+};

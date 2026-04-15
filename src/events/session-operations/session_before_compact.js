@@ -1,0 +1,25 @@
+export default {
+  name: "session_before_compact",
+  power: "cancel",
+  fires: "On /compact or auto-compaction",
+  summary: "About to compact context. Cancel or provide custom summary.",
+  detail: `Fires before compaction. event.preparation has token counts and the cut point (firstKeptEntryId). event.branchEntries has the entries being summarized. event.customInstructions has any user-provided focus instructions.\n\nReturn { cancel: true } to abort, or provide a custom compaction object with your own summary.`,
+  jsonl: 'Writes a CompactionEntry: {"type":"compaction","summary":"...","firstKeptEntryId":"...","tokensBefore":50000}. On reload, entries before firstKeptEntryId are replaced by the summary.',
+  jsonlExample: {
+    type: "compaction",
+    id: "cmp_01HZ8COMPACT2XK4N9P5YBVCD",
+    timestamp: "2026-04-14T15:38:42.117Z",
+    summary: "Discussed React component architecture, refactored EventDetail.jsx and CodeBlock.jsx to share a common <CodeBlock /> primitive with line numbers and a copy button. Resolved an issue where the prism theme background overrode the panel color.",
+    firstKeptEntryId: "msg_01HZ7KEEP9V3RXG4P7T2N1ABCD",
+    tokensBefore: 50000,
+    tokensAfter: 4200,
+  },
+  canReturn: "{ cancel: true } or { compaction: { summary, firstKeptEntryId, tokensBefore } }",
+  relatedEvents: ["session_compact"],
+  useCases: [
+    "Custom summarization logic",
+    "Cancel compaction during critical work",
+    "Add metadata to compaction summaries",
+  ],
+  codeExample: `pi.on("session_before_compact", async (event, ctx) => {\n  const { preparation } = event;\n  const summary = await myCustomSummarizer(preparation);\n  return {\n    compaction: {\n      summary,\n      firstKeptEntryId: preparation.firstKeptEntryId,\n      tokensBefore: preparation.tokensBefore,\n    },\n  };\n});`,
+};

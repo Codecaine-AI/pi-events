@@ -1,0 +1,26 @@
+export default {
+  name: "before_agent_start",
+  power: "modify",
+  fires: "Once per user prompt, before agent loop",
+  summary: "Inject messages and/or modify the system prompt for this run.",
+  detail: `This is the main extension point for controlling what the LLM knows. Fires after input processing, before the agent loop begins.\n\nThe system prompt you return is locked in for the entire agent run — all turns within that run use it. If the agent does 5 turns (LLM → tool → LLM → tool → LLM), all 5 get the same system prompt.\n\nTwo injection paths:\n• systemPrompt — ephemeral, rebuilt every call, no accumulation. Use for static cached context.\n• message — written to JSONL as CustomMessageEntry, persists in conversation. Use sparingly or it accumulates on every prompt.`,
+  jsonl: "If you return a message, it becomes a CustomMessageEntry in the JSONL. System prompt modifications are ephemeral — not written.",
+  jsonlExample: {
+    type: "custom_message",
+    id: "msg_01HZ8CUSTOMK4N9P5YBVCDQR8X",
+    timestamp: "2026-04-14T15:48:00.000Z",
+    source: "before_agent_start",
+    customType: "context-injection",
+    content: "Recent changes: auth module refactored — JWT validation moved to src/auth/jwt.ts.",
+    display: true,
+    details: { extension: "context-injector", priority: "high" },
+  },
+  canReturn: "{ systemPrompt?: string, message?: { customType, content, display, details } }",
+  relatedEvents: ["agent_start", "context", "input"],
+  useCases: [
+    "Inject cached project context into system prompt",
+    "Add per-turn instructions based on conversation state",
+    "Inject a reminder or context message for the LLM",
+  ],
+  codeExample: `pi.on("before_agent_start", async (event, ctx) => {\n  return {\n    systemPrompt: event.systemPrompt + "\\n\\n" + cachedContext,\n    message: {\n      customType: "context-injection",\n      content: "Recent changes: auth module refactored",\n      display: true,\n    },\n  };\n});`,
+};
